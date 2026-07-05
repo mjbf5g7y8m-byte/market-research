@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EU Small Exchanges Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0f14; --surface: #121a22; --surface2: #1a2530; --border: #2a3a4a;
+      --text: #e8edf2; --muted: #8a9bab; --accent: #3dd68c; --warn: #f0b429;
+      --danger: #ef6461; --watch: #5b9fd4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
+    header { border-bottom: 1px solid var(--border); padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background: var(--surface); }
+    h1 { font-size: 1.35rem; font-weight: 600; }
+    .subtitle { color: var(--muted); font-size: 0.875rem; margin-top: 0.2rem; }
+    .stats { display: flex; gap: 1.5rem; }
+    .stat-value { font-family: 'IBM Plex Mono', monospace; font-size: 1.25rem; font-weight: 600; color: var(--accent); }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    main { padding: 1.5rem 2rem 3rem; max-width: 1600px; margin: 0 auto; }
+    .filters { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; align-items: center; }
+    .filters select, .filters input { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 0.5rem 0.75rem; border-radius: 6px; font-family: inherit; font-size: 0.875rem; }
+    .filters label { font-size: 0.8rem; color: var(--muted); }
+    .filter-group { display: flex; flex-direction: column; gap: 0.25rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; padding: 0.75rem 1rem; background: var(--surface2); color: var(--muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+    td { padding: 0.7rem 1rem; border-top: 1px solid var(--border); }
+    tr:hover td { background: rgba(61,214,140,0.04); }
+    .mono { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; }
+    .ticker { font-weight: 600; color: var(--accent); }
+    .exchange-tag { background: var(--surface2); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; color: var(--muted); }
+    .score { display: inline-flex; min-width: 2.5rem; padding: 0.2rem 0.5rem; border-radius: 6px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 0.8rem; justify-content: center; }
+    .score-high { background: rgba(61,214,140,0.2); color: var(--accent); }
+    .score-mid { background: rgba(240,180,41,0.15); color: var(--warn); }
+    .score-low { background: rgba(239,100,97,0.12); color: var(--danger); }
+    .note { background: rgba(91,159,212,0.1); border: 1px solid rgba(91,159,212,0.3); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.875rem; color: var(--muted); }
+    .note strong { color: var(--watch); }
+    .watch-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.75rem; }
+    .watch-btn.active { background: rgba(91,159,212,0.2); border-color: var(--watch); color: var(--watch); }
+    .sector-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .sector-chip { background: var(--surface2); border: 1px solid var(--border); padding: 0.35rem 0.75rem; border-radius: 20px; font-size: 0.75rem; color: var(--muted); cursor: pointer; }
+    .sector-chip.active { border-color: var(--accent); color: var(--accent); }
+    .empty { text-align: center; padding: 3rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>EU Small Exchanges Tracker</h1>
+      <p class="subtitle">Dlouhodobé sledování firem na malých evropských burzách</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-value">{{ stats.total or 0 }}</div><div class="stat-label">Firem</div></div>
+      <div class="stat"><div class="stat-value">{{ stats.bargains or 0 }}</div><div class="stat-label">Skóre ≥ 60</div></div>
+      <div class="stat"><div class="stat-value">{{ stats.watched or 0 }}</div><div class="stat-label">Sledovaných</div></div>
+      <div class="stat"><div class="stat-value">{{ stats.exchanges or 0 }}</div><div class="stat-label">Burz</div></div>
+    </div>
+  </header>
+  <main>
+    <div class="note">
+      <strong>Jak číst skóre:</strong> Kombinuje valuaci (P/E, P/B), ziskovost (ROE), dividendy, zdraví (dluh) a růst.
+      Skóre 60+ = potenciálně zajímavé pro dlouhodobé držení. Nikdy není investiční doporučení.
+    </div>
+    <div class="filters">
+      <div class="filter-group"><label>Burza</label>
+        <select id="filterExchange"><option value="">Všechny</option>
+          {% for ex in exchanges %}<option value="{{ ex.code }}">{{ ex.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="filter-group"><label>Min. skóre</label><input type="number" id="filterScore" value="0" min="0" max="100" step="5" style="width:5rem"></div>
+      <div class="filter-group"><label>Min. dividenda %</label><input type="number" id="filterDiv" value="0" min="0" step="0.5" style="width:5rem"></div>
+      <div class="filter-group"><label>Hledat</label><input type="text" id="filterSearch" placeholder="Ticker nebo název..." style="width:12rem"></div>
+      <div class="filter-group" style="justify-content:flex-end"><label>&nbsp;</label><button class="watch-btn" id="watchOnlyBtn">★ Jen sledované</button></div>
+    </div>
+    <div class="sector-bar" id="sectorBar"><span class="sector-chip active" data-sector="">Vše</span></div>
+    <div class="card">
+      <table>
+        <thead><tr>
+          <th data-sort="ticker">Ticker</th><th data-sort="name">Firma</th><th data-sort="exchange">Burza</th>
+          <th data-sort="sector">Sektor</th><th data-sort="price">Cena</th><th data-sort="market_cap">Trž. kap.</th>
+          <th data-sort="pe">P/E</th><th data-sort="pb">P/B</th><th data-sort="dividend_yield">Div.%</th>
+          <th data-sort="roe">ROE</th><th data-sort="score">Skóre</th><th></th>
+        </tr></thead>
+        <tbody id="tableBody">
+          {% for c in companies %}
+          <tr data-ticker="{{ c.ticker }}" data-exchange="{{ c.exchange_code }}" data-sector="{{ c.sector or '' }}"
+              data-score="{{ c.score or 0 }}" data-dividend="{{ c.dividend_yield or 0 }}" data-watched="{{ c.watched or 0 }}">
+            <td class="mono ticker">{{ c.ticker }}</td>
+            <td>{{ c.name }}</td>
+            <td><span class="exchange-tag">{{ c.exchange_code }}</span></td>
+            <td>{{ c.sector or '—' }}</td>
+            <td class="mono">{% if c.price %}{{ "%.2f"|format(c.price) }} {{ c.currency or '' }}{% else %}—{% endif %}</td>
+            <td class="mono">{% if c.market_cap %}{{ format_cap(c.market_cap) }}{% else %}—{% endif %}</td>
+            <td class="mono">{% if c.pe %}{{ "%.1f"|format(c.pe) }}{% else %}—{% endif %}</td>
+            <td class="mono">{% if c.pb %}{{ "%.2f"|format(c.pb) }}{% else %}—{% endif %}</td>
+            <td class="mono">{% if c.dividend_yield %}{{ "%.1f"|format(c.dividend_yield) }}%{% else %}—{% endif %}</td>
+            <td class="mono">{% if c.roe %}{{ "%.1f"|format(c.roe) }}%{% else %}—{% endif %}</td>
+            <td><span class="score {% if (c.score or 0) >= 60 %}score-high{% elif (c.score or 0) >= 40 %}score-mid{% else %}score-low{% endif %}">{{ c.score or 0 }}</span></td>
+            <td><button class="watch-btn {% if c.watched %}active{% endif %}" onclick="toggleWatch('{{ c.ticker }}', this)">★</button></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="12" class="empty">Žádná data. Spusť: <code>python -m src.cli refresh</code></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if last_updated %}<p style="margin-top:1rem;font-size:0.75rem;color:var(--muted);text-align:right">Poslední aktualizace: {{ last_updated }}</p>{% endif %}
+  </main>
+  <script>
+    const rows = [...document.querySelectorAll('#tableBody tr[data-ticker]')];
+    let sortCol = 'score', sortAsc = false, activeSector = '', watchOnly = false;
+    const sectors = [...new Set(rows.map(r => r.dataset.sector).filter(Boolean))].sort();
+    const sectorBar = document.getElementById('sectorBar');
+    sectors.forEach(s => { const c = document.createElement('span'); c.className = 'sector-chip'; c.dataset.sector = s; c.textContent = s; c.onclick = () => { activeSector = s; sectorBar.querySelectorAll('.sector-chip').forEach(x => x.classList.toggle('active', x.dataset.sector === s)); applyFilters(); }; sectorBar.appendChild(c); });
+    function applyFilters() {
+      const ex = document.getElementById('filterExchange').value;
+      const minScore = parseFloat(document.getElementById('filterScore').value) || 0;
+      const minDiv = parseFloat(document.getElementById('filterDiv').value) || 0;
+      const search = document.getElementById('filterSearch').value.toLowerCase();
+      rows.forEach(row => {
+        const ok = (!ex || row.dataset.exchange === ex) && parseFloat(row.dataset.score) >= minScore &&
+          parseFloat(row.dataset.dividend) >= minDiv && (!activeSector || row.dataset.sector === activeSector) &&
+          (!watchOnly || row.dataset.watched === '1') && (!search || row.dataset.ticker.toLowerCase().includes(search) || row.cells[1].textContent.toLowerCase().includes(search));
+        row.style.display = ok ? '' : 'none';
+      });
+    }
+    ['filterExchange','filterScore','filterDiv','filterSearch'].forEach(id => document.getElementById(id).addEventListener('input', applyFilters));
+    document.getElementById('watchOnlyBtn').onclick = function() { watchOnly = !watchOnly; this.classList.toggle('active', watchOnly); applyFilters(); };
+    document.querySelectorAll('th[data-sort]').forEach(th => th.onclick = () => {
+      const col = th.dataset.sort;
+      sortAsc = sortCol === col ? !sortAsc : false; sortCol = col;
+      const idx = {ticker:0,name:1,exchange:2,sector:3,price:4,market_cap:5,pe:6,pb:7,dividend_yield:8,roe:9,score:10}[col];
+      const vis = rows.filter(r => r.style.display !== 'none');
+      vis.sort((a,b) => {
+        let av, bv;
+        if (col === 'score') { av = +a.dataset.score; bv = +b.dataset.score; }
+        else if (col === 'dividend_yield') { av = +a.dataset.dividend; bv = +b.dataset.dividend; }
+        else if (['pe','pb','roe','price','market_cap'].includes(col)) { const i = {pe:6,pb:7,roe:9,price:4,market_cap:5}[col]; av = parseFloat(a.cells[i].textContent)||0; bv = parseFloat(b.cells[i].textContent)||0; }
+        else { av = a.cells[idx].textContent; bv = b.cells[idx].textContent; }
+        return sortAsc ? (av>bv?1:-1) : (av<bv?1:-1);
+      });
+      vis.forEach(r => document.getElementById('tableBody').appendChild(r));
+    });
+    async function toggleWatch(ticker, btn) {
+      const res = await fetch('/api/watch/' + ticker, {method:'POST'});
+      const data = await res.json();
+      btn.classList.toggle('active', data.watched);
+      btn.closest('tr').dataset.watched = data.watched ? '1' : '0';
+    }
+  </script>
+</body>
+</html>
