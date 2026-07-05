@@ -1,0 +1,248 @@
+exchanges:
+  - code: VIE
+    name: Wiener Börse
+    country: Rakousko
+    suffix: .VI
+    tickers:
+      - OMV
+      - EBS
+      - VER
+      - VOEST
+      - ANDR
+      - RBI
+      - WIE
+      - WIENER
+      - IMMO
+      - STR
+      - UNI
+      - BAWAG
+      - POST
+      - CAIV
+      - WBS
+
+  - code: PRA
+    name: Pražská burza
+    country: Česko
+    suffix: .PR
+    tickers:
+      - KOMB
+      - CEZ
+      - MONETA
+      - ERST
+      - KOF
+      - TABK
+      - VIG
+      - BSP
+      - AAA
+      - COLT
+      - PEGAS
+      - FORT
+      - TOMA
+      - PHIL
+      - KARO
+
+  - code: WSE
+    name: Varšavská burza
+    country: Polsko
+    suffix: .WA
+    tickers:
+      - PKO
+      - PZU
+      - PKN
+      - PEO
+      - KGH
+      - LPP
+      - ALE
+      - CDR
+      - DNP
+      - ENA
+      - ING
+      - MBK
+      - PGE
+      - ALR
+      - CCC
+      - JSW
+      - PXM
+      - SPL
+      - OPL
+      - KRU
+
+  - code: BUD
+    name: Budapešťská burza
+    country: Maďarsko
+    suffix: .BD
+    tickers:
+      - MOL
+      - OTP
+      - RICHT
+      - MTELEKOM
+      - OPUS
+      - FHB
+      - GRAPH
+      - MATH
+      - WABERER
+      - MASTERPL
+
+  - code: BVB
+    name: Bukurešťská burza
+    country: Rumunsko
+    suffix: .RO
+    tickers:
+      - TLV
+      - BRD
+      - SNP
+      - DIGI
+      - SNG
+      - OIL
+      - TGN
+      - M
+      - EL
+      - FP
+      - H2O
+      - TRANSI
+
+  - code: LIS
+    name: Euronext Lisabon
+    country: Portugalsko
+    suffix: .LS
+    tickers:
+      - EDP
+      - GALP
+      - JMT
+      - NOS
+      - BCP
+      - SON
+      - SED
+      - NVG
+      - RAM
+      - CTT
+
+  - code: HEL
+    name: Nasdaq Helsinki
+    country: Finsko
+    suffix: .HE
+    tickers:
+      - FORTUM
+      - NOKIA
+      - SAMPO
+      - UPM
+      - KESKO
+      - ELISA
+      - ORNBV
+      - METSO
+      - VALMT
+      - WRT1V
+      - KEMIRA
+      - OUT1V
+
+  - code: OSL
+    name: Oslo Børs
+    country: Norsko
+    suffix: .OL
+    tickers:
+      - EQNR
+      - DNB
+      - NHY
+      - MOWI
+      - TEL
+      - YAR
+      - AKER
+      - SUBC
+      - GJF
+      - SALM
+      - AKRBP
+      - TGS
+      - SCATC
+      - KOG
+
+  - code: BRU
+    name: Euronext Brusel
+    country: Belgie
+    suffix: .BR
+    tickers:
+      - ABI
+      - KBC
+      - UCB
+      - SOLB
+      - ACKB
+      - GBLB
+      - COLR
+      - ELI
+      - TNET
+      - MELE
+
+  - code: ATH
+    name: Aténská burza
+    country: Řecko
+    suffix: .AT
+    tickers:
+      - OPAP
+      - PPC
+      - ETE
+      - ALPHA
+      - NBG
+      - TPEIR
+      - MYTIL
+      - EYDAP
+      - HTO
+      - BELA
+
+  - code: CPH
+    name: Nasdaq Kodaň
+    country: Dánsko
+    suffix: .CO
+    tickers:
+      - NOVO-B
+      - VWS
+      - DSV
+      - COLO-B
+      - MAERSK-B
+      - CARL-B
+      - ORSTED
+      - GN
+      - PNDORA
+      - TRY
+      - FLS
+      - AMBU-B
+
+  - code: TAL
+    name: Nasdaq Tallinn
+    country: Estonsko
+    suffix: .TL
+    tickers:
+      - TKM1T
+      - EFT1T
+      - PRF1T
+      - LHV1T
+      - SFG1T
+      - TVE1T
+
+  - code: RIS
+    name: Nasdaq Riga
+    country: Lotyšsko
+    suffix: .RG
+    tickers:
+      - RIG1R
+      - SAF1R
+      - GRG1R
+      - BAL1R
+      - DGR1R
+
+  - code: LIT
+    name: Nasdaq Vilnius
+    country: Litva
+    suffix: .VS
+    tickers:
+      - IGN1L
+      - TEL1L
+      - SNG1L
+      - INL1L
+      - ZMP1L
+
+screening:
+  min_market_cap: 50_000_000
+  max_pe: 25
+  max_pb: 4
+  min_dividend_yield: 0
+  min_roe: 0
+  bargain_score_threshold: 60
