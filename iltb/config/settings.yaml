@@ -1,0 +1,20 @@
+podcast:
+  name: "Invest Like the Best"
+  rss_url: "https://feeds.megaphone.fm/CLS2859450455"
+  host: "Patrick O'Shaughnessy"
+
+monitoring:
+  sec_filing_types:
+    - "13F-HR"
+    - "13F-HR/A"
+    - "4"
+    - "4/A"
+    - "8-K"
+    - "10-K"
+    - "10-Q"
+  news_lookback_hours: 24
+  max_news_per_guest: 5
+  sec_rate_limit_seconds: 0.12
+  request_timeout: 15
+
+user_agent: "ILTB-Tracker/1.0 (research@market-research.local)"
